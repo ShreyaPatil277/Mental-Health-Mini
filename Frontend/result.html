@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Mental Health Summary</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-result">
+
+<div class="result-container">
+
+    <h1 id="heroText" class="hero-title"></h1>
+
+    <div id="severityCard" class="result-card">
+        <img id="resultIcon" class="result-icon" src="">
+        <h2 id="severityLabel"></h2>
+        <p id="explanation"></p>
+    </div>
+
+    <div class="result-buttons">
+        <button class="primary-btn" onclick="window.location.href='index.html'">Return Home</button>
+        <button class="secondary-btn" onclick="window.location.href='chat.html'">Talk to Support Bot</button>
+    </div>
+
+</div>
+
+<script>
+
+function getSeverity(phq, gad) {
+    let total = phq + gad;
+
+    if (total >= 20) return "Severe";
+    if (total >= 15) return "Moderately Severe";
+    if (total >= 10) return "Moderate";
+    if (total >= 5) return "Mild";
+    return "Minimal";
+}
+
+function loadResults() {
+    let phq = JSON.parse(localStorage.getItem("phq9Data"));
+    let gad = JSON.parse(localStorage.getItem("gadData"));
+
+    let phqScore = Object.values(phq).reduce((a,b)=>a+b,0);
+    let gadScore = gad.reduce((a,b)=>a+b,0);
+
+    let severity = getSeverity(phqScore, gadScore);
+
+    document.getElementById("severityLabel").innerText = severity;
+
+    let hero = "";
+    let msg = "";
+    let icon = "";
+    let color = "";
+
+    switch(severity) {
+        case "Minimal":
+            hero = "You're Doing Well 🌿";
+            msg = "Your responses suggest minimal symptoms. Keep maintaining your personal well-being.";
+            icon = "assets/green-leaf.png"; color = "green-card";
+            break;
+        case "Mild":
+            hero = "A Little Support Can Help 💛";
+            msg = "You may be experiencing mild symptoms. Guided exercises or lifestyle adjustments may help.";
+            icon = "assets/yellow-sun.png"; color = "yellow-card";
+            break;
+        case "Moderate":
+            hero = "You're Not Alone 🧡";
+            msg = "Moderate symptoms detected. Consider speaking with a counselor or using coping tools.";
+            icon = "assets/orange-cloud.png"; color = "orange-card";
+            break;
+        default:
+            hero = "Your Well-Being Matters ❤️";
+            msg = "Your results indicate significant distress. Please consider reaching out for support.";
+            icon = "assets/red-heart.png"; color = "red-card";
+            break;
+    }
+
+    document.getElementById("heroText").innerText = hero;
+    document.getElementById("explanation").innerText = msg;
+    document.getElementById("resultIcon").src = icon;
+
+    document.getElementById("severityCard").classList.add(color);
+}
+
+loadResults();
+</script>
+
+</body>
+</html>
+

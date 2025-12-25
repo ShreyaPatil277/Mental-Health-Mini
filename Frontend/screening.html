@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mental Health Screening</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        function severityColor(severity) {
+            if (severity === "None" || severity === "Minimal") return "green";
+            if (severity === "Mild") return "yellow";
+            if (severity === "Moderate") return "orange";
+            return "red"; 
+        }
+
+        async function submitForm() {
+            let phq9 = [];
+            let gad7 = [];
+
+            for (let i=1; i<=9; i++) {
+                phq9.push(parseInt(document.getElementById("phq"+i).value));
+            }
+            for (let i=1; i<=7; i++) {
+                gad7.push(parseInt(document.getElementById("gad"+i).value));
+            }
+
+            let res = await fetch("http://127.0.0.1:5000/screening", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({ phq9, gad7 })
+            });
+
+            let data = await res.json();
+            let cls = severityColor(data.severity);
+
+            document.getElementById("result").innerHTML = `
+                <div class="${cls}">
+                    <h3>PHQ-9 Score: ${data.phq9_score} (0–27)</h3>
+                    <h3>GAD-7 Score: ${data.gad7_score} (0–21)</h3>
+                    <h2>Final Severity: ${data.severity}</h2>
+                    <p>${data.message}</p>
+                </div>
+            `;
+        }
+    </script>
+</head>
+
+<body>
+<h1>Mental Health Screening Tool</h1>
+
+<div class="container">
+
+<h2>PHQ-9 (Depression Screening)</h2>
+<p>Rate each symptom based on how often you've been bothered in the past 2 weeks:</p>
+<p><b>0 = Not at all | 1 = Several days | 2 = More than half the days | 3 = Nearly every day</b></p>
+
+<div class="question-block">
+    <p>1. Little interest or pleasure in doing things</p>
+    <select id="phq1"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>2. Feeling down, depressed, or hopeless</p>
+    <select id="phq2"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>3. Trouble sleeping or sleeping too much</p>
+    <select id="phq3"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>4. Feeling tired or having little energy</p>
+    <select id="phq4"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>5. Poor appetite or overeating</p>
+    <select id="phq5"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>6. Feeling bad about yourself or like a failure</p>
+    <select id="phq6"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>7. Trouble concentrating</p>
+    <select id="phq7"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>8. Moving/speaking slowly OR being restless</p>
+    <select id="phq8"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>9. Thoughts of self-harm</p>
+    <select id="phq9"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+</div>
+
+
+<h2>GAD-7 (Anxiety Screening)</h2>
+
+<div class="question-block">
+    <p>1. Feeling nervous, anxious or on edge</p>
+    <select id="gad1"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>2. Not being able to stop or control worrying</p>
+    <select id="gad2"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>3. Worrying too much about different things</p>
+    <select id="gad3"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>4. Trouble relaxing</p>
+    <select id="gad4"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>5. Being restless</p>
+    <select id="gad5"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>6. Getting annoyed or irritable</p>
+    <select id="gad6"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+
+    <p>7. Feeling afraid as if something awful might happen</p>
+    <select id="gad7"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+</div>
+
+<button onclick="submitForm()">Submit</button>
+
+<div id="result"></div>
+
+</div>
+</body>
+</html>
+

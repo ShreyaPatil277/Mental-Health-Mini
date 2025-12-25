@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GAD-7 Screening</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-gad">
+
+<div class="page-container">
+
+    <h1 class="title">GAD-7 Screening</h1>
+    <p class="subtitle">Almost done. Thank you for taking the time to check in with yourself.</p>
+
+    <div class="card">
+
+        <form id="gadForm">
+
+            <div class="question"><label>1. Feeling nervous, anxious, or on edge</label><select id="gad1" class="dropdown"></select></div>
+            <div class="question"><label>2. Unable to stop or control worrying</label><select id="gad2" class="dropdown"></select></div>
+            <div class="question"><label>3. Worrying too much about many things</label><select id="gad3" class="dropdown"></select></div>
+            <div class="question"><label>4. Trouble relaxing</label><select id="gad4" class="dropdown"></select></div>
+            <div class="question"><label>5. Restless, difficulty sitting still</label><select id="gad5" class="dropdown"></select></div>
+            <div class="question"><label>6. Easily annoyed or irritable</label><select id="gad6" class="dropdown"></select></div>
+            <div class="question"><label>7. Feeling afraid as if something awful might happen</label><select id="gad7" class="dropdown"></select></div>
+
+            <button type="button" class="primary-btn" onclick="submitAll()">View Results</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+document.querySelectorAll(".dropdown").forEach(dd => {
+    const labels = ["Not at all", "Several days", "More than half the days", "Nearly every day"];
+    for (let i = 0; i <= 3; i++) {
+        let opt = document.createElement("option");
+        opt.value = i;
+        opt.text = `${i} — ${labels[i]}`;
+        dd.appendChild(opt);
+    }
+});
+
+function submitAll() {
+    let gad = [];
+
+    for (let i = 1; i <= 7; i++) {
+        gad.push(parseInt(document.getElementById("gad"+i).value));
+    }
+
+    localStorage.setItem("gadData", JSON.stringify(gad));
+    window.location.href = "result.html";
+}
+</script>
+
+</body>
+</html>

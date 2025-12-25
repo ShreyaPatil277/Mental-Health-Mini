@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Support Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-chat">
+
+<div class="chat-container">
+
+    <!-- Chat Header -->
+    <div class="chat-header">
+        <img src="assets/bot-avatar.png" class="bot-avatar">
+        <h2>Support Assistant</h2>
+        <p class="chat-subtitle">I'm here to listen. You’re safe.</p>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chatBox" class="chat-box"></div>
+
+    <!-- Input Section -->
+    <div class="chat-input-area">
+        <input type="text" id="userInput" placeholder="Type your message..." class="chat-input">
+        <button onclick="sendMessage()" class="send-btn">➤</button>
+    </div>
+</div>
+
+<script>
+function addMessage(sender, text) {
+    const box = document.getElementById("chatBox");
+
+    const msg = document.createElement("div");
+    msg.className = sender === "user" ? "msg user-msg" : "msg bot-msg";
+
+    msg.innerHTML = `<p>${text}</p>`;
+    box.appendChild(msg);
+
+    box.scrollTop = box.scrollHeight; // Auto scroll
+}
+
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+
+    if (message === "") return;
+
+    addMessage("user", message);
+    input.value = "";
+
+    // Send to backend
+    let response = await fetch("http://127.0.0.1:5000/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+    });
+
+    let data = await response.json();
+    addMessage("bot", data.reply);
+}
+</script>
+
+</body>
+</html>
+
+
